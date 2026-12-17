@@ -8,6 +8,23 @@ services:
       DB_NAME: ${DB_NAME:-stockspot}
       DB_USER: ${DB_USER:-stockspot}
       DB_PASS: ${DB_PASS:-stockspot_pw}
+      FORECAST_URL: http://forecast:8000
+      FORECAST_TOKEN: ${FORECAST_TOKEN:-dev_forecast_token}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+  forecast:
+    build: ./forecast
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-stockspot}
+      FORECAST_DB_USER: forecast_ro
+      FORECAST_DB_PASS: ${FORECAST_DB_PASS:-forecast_dev_pw}
+      FORECAST_TOKEN: ${FORECAST_TOKEN:-dev_forecast_token}
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     depends_on:
       db: { condition: service_healthy }
     restart: unless-stopped
@@ -18,10 +35,13 @@ services:
       MARIADB_USER: ${DB_USER:-stockspot}
       MARIADB_PASSWORD: ${DB_PASS:-stockspot_pw}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:-root_pw}
+      FORECAST_DB_PASS: ${FORECAST_DB_PASS:-forecast_dev_pw}
     volumes:
       - dbdata:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/03-demo-history.sql:/docker-entrypoint-initdb.d/03-demo-history.sql:ro
+      - ./docker/initdb/04-forecast-user.sh:/docker-entrypoint-initdb.d/04-forecast-user.sh:ro
       - ./docker/mariadb.cnf:/etc/mysql/conf.d/low-memory.cnf:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

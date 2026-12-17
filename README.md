@@ -17,9 +17,20 @@ Academic project: Web Systems and Technologies, Mapúa University. Author: Jizan
 - Reports (low stock, expiry, movement summary, wastage) with CSV download
 - User management (Owner), change password
 - Responsive layout (phone / tablet / desktop)
+- **Forecast & reorder** (v2): per-product demand forecasts, reorder suggestions and expiry-risk estimates from a separate Python service, with the forecast accuracy tested against a baseline (see [forecast/README.md](forecast/README.md))
+
+## Architecture
+```
+Internet --HTTPS--> Caddy --> web (PHP/Apache) --SQL--> db (MariaDB)
+                                   |                      ^
+                                   +--HTTP + token--> forecast (Python) --SELECT-only user--+
+```
+Only Caddy publishes ports. The forecast service has no public port, runs as a non-root user with a read-only
+filesystem, and connects to the database as a user that can only `SELECT`. If it is down, StockSpot keeps working and
+the Forecast page says so.
 
 ## Tech stack
-PHP 8.3 (no framework, PDO prepared statements) &middot; MariaDB 10.11 / MySQL &middot; Apache &middot; Docker Compose &middot;
+PHP 8.3 (no framework, PDO prepared statements) &middot; Python 3.13 forecasting service &middot; MariaDB 10.11 / MySQL &middot; Apache &middot; Docker Compose &middot;
 Caddy (automatic HTTPS) &middot; Terraform (Azure) &middot; GitHub Actions (CI)
 
 ## Run it locally (easiest: Docker)
@@ -42,10 +53,11 @@ phpMyAdmin, and edit the DB values in `includes/config.php`.
 
 ## Tests
 ```bash
-python3 tests/run_tests.py            # 75 automated functional/security tests against http://127.0.0.1:8080
+python3 tests/run_tests.py            # 87 functional/security/forecast tests against http://127.0.0.1:8080
+(cd forecast && python3 -m unittest discover -s tests -t . -v)   # 24 forecasting unit tests
 python3 tests/capture_screenshots.py  # captures UI screenshots (needs: pip install playwright && playwright install chromium)
 ```
-The tests expect a freshly seeded database. CI runs them on every push (`.github/workflows/ci.yml`).
+The tests expect a freshly seeded database (schema.sql, seed.sql, 03-demo-history.sql). Set `FORECAST_URL` and `FORECAST_TOKEN` to also exercise the forecast service. CI runs them on every push (`.github/workflows/ci.yml`).
 
 ## Deploy to the cloud (Azure, free student credits)
 See **DEPLOY.md** for the full step-by-step guide (Terraform + Docker + HTTPS + backups).
@@ -53,7 +65,8 @@ See **DEPLOY.md** for the full step-by-step guide (Terraform + Docker + HTTPS + 
 ## Project layout
 ```
 public/        web root (pages + assets)         includes/   shared PHP (config, db, auth, stock logic, layout)
-database/      schema.sql, seed.sql              tests/      automated tests + screenshot script
+forecast/      Python forecasting service        database/   schema, seed, synthetic demo history + generator
+tests/         functional tests + screenshots
 docker/        Apache, PHP, MariaDB, Caddy config, backup script
 terraform/     Azure infrastructure as code      .github/    CI/CD workflows
 ```

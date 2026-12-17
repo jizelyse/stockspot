@@ -193,7 +193,7 @@
   "area": "Stock",
   "test": "Stock out uses earliest-expiry batch first (FEFO)",
   "result": "PASS",
-  "detail": "['0@2026-10-22', '8@2026-12-01']"
+  "detail": "['0@2027-01-06', '8@2027-02-15']"
  },
  {
   "id": "T29",
@@ -521,6 +521,90 @@
   "id": "T75",
   "area": "Security",
   "test": "SQL injection attempt in login does not authenticate",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T76",
+  "area": "Forecast",
+  "test": "Forecast page requires login",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T77",
+  "area": "Forecast",
+  "test": "Forecast page loads for a logged-in user (table, or a clear message if the service is down)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T78",
+  "area": "Forecast",
+  "test": "Service health endpoint reports ok",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T79",
+  "area": "Forecast",
+  "test": "Service rejects a request without the token (401)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T80",
+  "area": "Forecast",
+  "test": "Service rejects a wrong token (401)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T81",
+  "area": "Forecast",
+  "test": "Service returns a report covering every active product",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T82",
+  "area": "Forecast",
+  "test": "Forecast values are sane (non-negative rates, orders, risk)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T83",
+  "area": "Forecast",
+  "test": "Report includes a backtest against the baseline for modelled products",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T84",
+  "area": "Forecast",
+  "test": "Forecast page shows products, statuses and suggested orders",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T85",
+  "area": "Forecast",
+  "test": "Forecast is reachable from the navigation menu",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T86",
+  "area": "Forecast",
+  "test": "Forecast DB user cannot write (SELECT-only)",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "id": "T87",
+  "area": "Forecast",
+  "test": "Forecast DB user can read",
   "result": "PASS",
   "detail": ""
  }

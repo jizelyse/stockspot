@@ -147,6 +147,33 @@ st, html, _ = lk.post("index.php", {"username": "owner", "password": "Owner@123"
 st, html, _ = o.post("logout.php", {}, "dashboard.php"); st, html, _ = o.req("dashboard.php"); check("T74", "Authentication", "Logout ends the session", "Staff Login" in html)
 st, html, _ = Client().post("index.php", {"username": "' OR '1'='1' -- ", "password": "x"}); check("T75", "Security", "SQL injection attempt in login does not authenticate", "Incorrect username" in html)
 
+# ---- Forecast module (needs FORECAST_URL / FORECAST_TOKEN to exercise the service; otherwise only checks graceful degradation)
+FURL, FTOK = os.environ.get("FORECAST_URL", "").rstrip("/"), os.environ.get("FORECAST_TOKEN", "")
+fc = Client(); fc.post("index.php", {"username": "owner", "password": "Owner@123"})
+st, html, _ = Client().req("forecast.php"); check("T76", "Forecast", "Forecast page requires login", "Staff Login" in html)
+st, html, _ = fc.req("forecast.php"); check("T77", "Forecast", "Forecast page loads for a logged-in user (table, or a clear message if the service is down)", st == 200 and "Forecast &amp; reorder" in html and ("<table" in html or "did not respond" in html or "not configured" in html))
+if FURL:
+    def http(path, token=None):
+        rq = urllib.request.Request(FURL + path, headers={"X-Forecast-Token": token} if token is not None else {})
+        try: r = urllib.request.urlopen(rq, timeout=20); return r.status, r.read().decode()
+        except urllib.error.HTTPError as e: return e.code, e.read().decode()
+    st, body = http("/health"); check("T78", "Forecast", "Service health endpoint reports ok", st == 200 and '"ok"' in body)
+    if FTOK:
+        st, _b = http("/forecast"); check("T79", "Forecast", "Service rejects a request without the token (401)", st == 401)
+        st, _b = http("/forecast", "wrong-token"); check("T80", "Forecast", "Service rejects a wrong token (401)", st == 401)
+    st, body = http("/forecast", FTOK); rep = json.loads(body) if st == 200 else {}
+    check("T81", "Forecast", "Service returns a report covering every active product", st == 200 and len(rep.get("products", [])) == int(sql("SELECT COUNT(*) FROM products WHERE is_archived=0")))
+    check("T82", "Forecast", "Forecast values are sane (non-negative rates, orders, risk)", all(p["avg_daily"] >= 0 and p["suggested_order"] >= 0 and p["expiry_risk"]["units"] >= 0 for p in rep.get("products", [])) and bool(rep))
+    check("T83", "Forecast", "Report includes a backtest against the baseline for modelled products", any(p["backtest"] for p in rep.get("products", [])))
+    st, html, _ = fc.req("forecast.php"); check("T84", "Forecast", "Forecast page shows products, statuses and suggested orders", "Cola 1.5L" in html and "REORDER NOW" in html and "Suggested order" in html)
+    st, html, _ = fc.req("dashboard.php"); check("T85", "Forecast", "Forecast is reachable from the navigation menu", 'href="forecast.php"' in html)
+FMY = os.environ.get("FORECAST_MYSQL")
+if FMY:
+    out = subprocess.run(shlex.split(FMY) + ["stockspot", "-e", "DELETE FROM shift_notes"], capture_output=True, text=True)
+    check("T86", "Forecast", "Forecast DB user cannot write (SELECT-only)", out.returncode != 0 and "denied" in out.stderr.lower())
+    out = subprocess.run(shlex.split(FMY) + ["-N", "stockspot", "-e", "SELECT COUNT(*) FROM products"], capture_output=True, text=True)
+    check("T87", "Forecast", "Forecast DB user can read", out.returncode == 0 and out.stdout.strip().isdigit())
+
 p = sum(1 for r in results if r["result"] == "PASS")
 print(f"\n{p}/{len(results)} passed")
 json.dump(results, open("tests/results.json", "w"), indent=1)

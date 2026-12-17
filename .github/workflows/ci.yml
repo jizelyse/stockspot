@@ -27,12 +27,45 @@ jobs:
         run: |
           mysql -h127.0.0.1 -uroot -proot stockspot < database/schema.sql
           mysql -h127.0.0.1 -uroot -proot stockspot < database/seed.sql
-      - name: Start app and run functional tests
+      - name: Load synthetic demo history and create the read-only forecast user
         run: |
+          mysql -h127.0.0.1 -uroot -proot stockspot < database/03-demo-history.sql
+          mysql -h127.0.0.1 -uroot -proot -e "CREATE USER 'forecast_ro'@'%' IDENTIFIED BY 'fpw'; GRANT SELECT ON stockspot.* TO 'forecast_ro'@'%';"
+      - name: Start forecast service and app, run functional tests
+        env:
+          FORECAST_URL: http://127.0.0.1:8000
+          FORECAST_TOKEN: ci-token
+          FORECAST_MYSQL: mysql -h127.0.0.1 -uforecast_ro -pfpw
+        run: |
+          pip install -r forecast/requirements.txt
+          (cd forecast && DB_HOST=127.0.0.1 FORECAST_DB_PASS=fpw FORECAST_TOKEN=ci-token python3 -m app.server > /tmp/forecast.log 2>&1 &)
           (cd public && php -S 127.0.0.1:8080 > /tmp/php.log 2>&1 &)
-          sleep 2
+          sleep 3
           python3 tests/run_tests.py
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with: { name: test-results, path: tests/results.json }
+
+  forecast-unit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r forecast/requirements.txt
+      - name: Unit tests (models, backtest, planner, auth)
+        run: cd forecast && python -m unittest discover -s tests -t . -v
+
+  docker-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both images
+        run: |
+          docker build -t stockspot-web .
+          docker build -t stockspot-forecast ./forecast
+      - name: Validate both compose files
+        run: |
+          docker compose -f docker-compose.yml config -q
+          FORECAST_DB_PASS=x FORECAST_TOKEN=y DB_PASS=a DB_ROOT_PASS=b SITE_ADDRESS=localhost docker compose -f docker-compose.prod.yml config -q

@@ -41,3 +41,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pink-m);border-c
 @media(max-width:800px){.menu-btn{display:block}.side{display:none;position:absolute;z-index:5;width:220px;box-shadow:2px 2px 10px rgba(0,0,0,.15)}
 body.nav-open .side{display:block}.content{padding:16px}.who{margin-left:0;width:100%}.store{display:none}}
 .nw{white-space:nowrap}
+
+.spark{display:block;max-width:100%}small.hint{display:inline}td small.hint{color:var(--mute)}
+.badge{white-space:nowrap}

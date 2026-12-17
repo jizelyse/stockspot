@@ -10,3 +10,6 @@ define('EXPIRY_WARN_DAYS', (int)(getenv('EXPIRY_WARN_DAYS') ?: 14));
 define('SESSION_TIMEOUT', 1800);      // seconds of inactivity before auto-logout
 define('PAGE_SIZE', 25);
 date_default_timezone_set('Asia/Manila');
+// Forecast service (separate container). Empty URL hides nothing; the page just reports it is unavailable.
+define('FORECAST_URL',   getenv('FORECAST_URL') !== false ? getenv('FORECAST_URL') : '');
+define('FORECAST_TOKEN', getenv('FORECAST_TOKEN') ?: '');
