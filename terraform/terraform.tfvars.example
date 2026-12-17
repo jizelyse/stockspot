@@ -3,5 +3,6 @@ dns_label        = "stockspot-yourname"          # must be globally unique
 ssh_public_key   = "ssh-ed25519 AAAA... you@laptop"
 ssh_allowed_cidr = "203.0.113.7/32"              # your public IP (search "what is my ip")
 repo_url         = "https://github.com/YOUR-USERNAME/stockspot.git"
-location         = "southeastasia"
+location         = "eastasia"
+vm_size          = "Standard_B2ats_v2"
 enable_auto_shutdown = false

@@ -9,6 +9,7 @@ function page_header(string $title, string $active = ''): void {
         'suppliers' => ['suppliers.php', 'Suppliers'],
         'po'        => ['purchase_orders.php', 'Purchase Orders'],
         'reports'   => ['reports.php', 'Reports'],
+        'forecast'  => ['forecast.php', 'Forecast'],
         'notes'     => ['notes.php', 'Shift Notes'],
         'import'    => ['import_sales.php', 'Import Sales'],
     ];

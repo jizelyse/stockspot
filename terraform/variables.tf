@@ -5,8 +5,8 @@ variable "subscription_id" {
 
 variable "location" {
   type        = string
-  default     = "southeastasia"
-  description = "Azure region. Azure for Students may only allow some regions; if creation fails, try eastasia, japaneast, or another allowed region."
+  default     = "eastasia"
+  description = "Azure region. Azure for Students only allows some regions; this project was deployed in eastasia (Hong Kong) because southeastasia was restricted. Check yours with: az vm list-skus -l <region> --resource-type virtualMachines"
 }
 
 variable "prefix" {
@@ -21,8 +21,8 @@ variable "dns_label" {
 
 variable "vm_size" {
   type        = string
-  default     = "Standard_B1s"
-  description = "Small burstable VM. Check availability with: az vm list-skus -l <region> --size Standard_B1 -o table"
+  default     = "Standard_B2ats_v2"
+  description = "Small burstable x86 VM (2 vCPU, 1 GB RAM). Standard_B1s was not offered to the student subscription. Check availability with: az vm list-skus -l <region> --size Standard_B2ats_v2 -o table"
 }
 
 variable "admin_username" {

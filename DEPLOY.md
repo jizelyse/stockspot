@@ -32,8 +32,10 @@ cd terraform
 cp terraform.tfvars.example terraform.tfvars
 ```
 Edit `terraform.tfvars`: subscription id, a unique `dns_label`, your SSH public key, your public IP as `x.x.x.x/32`
-(search "what is my ip"), and your GitHub repo URL. Keep `location = "southeastasia"` (Singapore, closest to the
-Philippines) unless Azure rejects it. Student subscriptions can restrict regions; if so try `eastasia` or another allowed one.
+(search "what is my ip"), and your GitHub repo URL. This guide uses `location = "eastasia"` (Hong Kong, close to the
+Philippines) and `vm_size = "Standard_B2ats_v2"`. Student subscriptions restrict some regions and sizes (Singapore and Standard_B1s were
+not available in the original deployment), so first check what yours allows:
+`az vm list-skus -l eastasia --size Standard_B2ats_v2 -o table` (an empty "restricted" column means it is allowed).
 
 ## 4. Create everything
 ```bash
@@ -64,7 +66,7 @@ starts the database, then Caddy requests the HTTPS certificate. Open `site_url`.
 
 ## Troubleshooting
 - **`terraform apply` says the VM size or region is unavailable / not allowed:** run
-  `az vm list-skus -l southeastasia --size Standard_B -o table` and pick an available small size (set `vm_size`), or change `location`.
+  `az vm list-skus -l eastasia --resource-type virtualMachines -o table` and pick an available small size (set `vm_size`), or change `location`.
 - **Site shows a certificate error for the first minutes:** Caddy is still getting the certificate. Check ports 80 and 443 are
   allowed (they are in the NSG) and that `SITE_ADDRESS` in `~/stockspot/.env` equals your FQDN.
 - **Nothing is running:** SSH in and check `sudo cloud-init status --long` and `sudo tail -100 /var/log/cloud-init-output.log`.
